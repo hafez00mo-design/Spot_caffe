@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPOT CAFÉ | Your Place. Your Moment. — Sadat City</title>
+  <meta name="description" content="SPOT CAFÉ at City Wake - RST University, Sadat City. COFFEE - MUSIC - SOCIAL - FUN. Explore our signature menu and scan your digital table QR." />
+
+  <!-- Google Fonts: Cinzel, Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- QRCode.js Client-Side Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0D0B0A',
+            espresso: '#161311',
+            mocha: '#1F1A17',
+            champagne: '#E6C896',
+            cream: '#F7E8D0',
+            bronze: '#B8955E',
+            muted: '#9C8E7E',
+          },
+          fontFamily: {
+            serifDisplay: ['Cinzel', 'serif'],
+            serifEditorial: ['Cormorant Garamond', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          boxShadow: {
+            'gold-glow': '0 0 40px -10px rgba(230, 200, 150, 0.28)',
+            'gold-card': '0 10px 35px -5px rgba(0, 0, 0, 0.7), 0 0 1px 1px rgba(230, 200, 150, 0.18)',
+          },
+          backgroundImage: {
+            'spotlight-radial': 'radial-gradient(circle at 50% 0%, rgba(230, 200, 150, 0.16) 0%, rgba(13, 11, 10, 0) 65%)',
+            'gold-gradient': 'linear-gradient(135deg, #F7E8D0 0%, #E6C896 50%, #B8955E 100%)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar & refined obsidian base */
+    body {
+      background-color: #0D0B0A;
+      color: #F7E8D0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0D0B0A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2C2520;
+      border-radius: 9999px;
+      border: 1px solid rgba(230, 200, 150, 0.25);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B8955E;
+    }
+
+    /* Champagne metallic text gradient */
+    .text-gold-metallic {
+      background: linear-gradient(180deg, #FFF5E4 0%, #E6C896 55%, #B8955E 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.85));
+    }
+
+    /* Glassmorphic dark luxury panel */
+    .glass-panel {
+      background: linear-gradient(160deg, rgba(28, 24, 21, 0.82) 0%, rgba(15, 13, 12, 0.92) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(230, 200, 150, 0.18);
+    }
+
+    /* Subtle floating animations for watermark coffee beans */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-12deg); }
+      50% { transform: translateY(-14px) rotate(-8deg); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0px) rotate(18deg); }
+      50% { transform: translateY(14px) rotate(22deg); }
+    }
+    .animate-bean-1 {
+      animation: floatSlow 9s ease-in-out infinite;
+    }
+    .animate-bean-2 {
+      animation: floatReverse 11s ease-in-out infinite;
+    }
+
+    /* Custom QR container styling */
+    #qrcode-container img,
+    #qrcode-container canvas {
+      margin: 0 auto;
+      border-radius: 12px;
+      display: block;
+    }
+
+    /* Hide scrollbar for category pills on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-champagne selection:text-obsidian">
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toast-notification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div class="glass-panel px-5 py-3 rounded-full shadow-gold-glow border border-champagne/40 flex items-center gap-3 text-sm text-cream">
+      <span class="w-2 h-2 rounded-full bg-champagne animate-ping"></span>
+      <span id="toast-message">Added to your table order</span>
+    </div>
+  </div>
+
+  <!-- Sticky Luxury Navigation -->
+  <header id="navbar" class="fixed top-0 inset-x-0 z-40 transition-all duration-300 bg-obsidian/75 backdrop-blur-md border-b border-champagne/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <!-- Brand Identity -->
+      <a href="#hero" class="flex items-center gap-3 group">
+        <!-- Compact Circular Emblem SVG -->
+        <div class="w-11 h-11 rounded-full bg-obsidian border border-champagne/60 p-0.5 shadow-gold-glow group-hover:scale-105 transition-transform">
+          <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SPOT CAFE Emblem">
+            <circle cx="60" cy="60" r="56" stroke="#E6C896" stroke-width="2.5"/>
+            <circle cx="60" cy="60" r="50" stroke="#E6C896" stroke-width="1" stroke-opacity="0.5"/>
+            <!-- Rising steam -->
+            <path d="M62 24C62 24 56 30 61 36C66 42 58 47 58 47" stroke="#F7E8D0" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M68 27C68 27 64 32 67 36C70 40 65 44 65 44" stroke="#E6C896" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- SP [Bean] T -->
+            <text x="20" y="70" fill="#F7E8D0" font-family="Cinzel, serif" font-weight="700" font-size="22">SP</text>
+            <!-- Coffee Bean 'O' -->
+            <g transform="translate(61, 62) rotate(-22)">
+              <ellipse cx="0" cy="0" rx="9.5" ry="12.5" stroke="#E6C896" stroke-width="2.5" fill="#161311"/>
+              <path d="M0 -10.5C-3.5 -3.5 3.5 3.5 0 10.5" stroke="#F7E8D0" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <text x="76" y="70" fill="#F7E8D0" font-family="Cinzel, serif" font-weight="700" font-size="22">T</text>
+            <!-- CAFÉ subtitle -->
+            <text x="60" y="88" text-anchor="middle" fill="#E6C896" font-family="Plus Jakarta Sans, sans-serif" font-weight="600" font-size="8.5" letter-spacing="3.5">CAFÉ</text>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-serifDisplay font-bold text-lg tracking-widest text-cream leading-none">SPOT CAFÉ</span>
+          <span class="text-[10px] tracking-[0.22em] text-champagne/80 uppercase mt-1">Sadat City</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-cream/80">
+        <a href="#menu" class="hover:text-champagne transition-colors">Digital Menu</a>
+        <a href="#experience" class="hover:text-champagne transition-colors">The Experience</a>
+        <a href="#qr-pass" class="hover:text-champagne transition-colors">Table QR Pass</a>
+        <a href="#location" class="hover:text-champagne transition-colors">Location & Hours</a>
+      </nav>
+
+      <!-- Active Table Indicator & Order Drawer Trigger -->
+      <div class="flex items-center gap-3">
+        <a href="#qr-pass" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-espresso border border-champagne/30 text-xs text-champagne hover:border-champagne transition">
+          <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+          <span id="nav-table-badge">Table 04</span>
+        </a>
+
+        <button onclick="toggleOrderDrawer()" class="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gold-gradient text-obsidian font-semibold text-xs sm:text-sm shadow-gold-glow hover:brightness-105 active:scale-95 transition">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          <span>Table Tray</span>
+          <span id="cart-count-badge" class="ml-0.5 px-2 py-0.5 text-[11px] font-bold rounded-full bg-obsidian text-champagne">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section id="hero" class="relative min-h-screen pt-28 pb-20 flex flex-col justify-center items-center overflow-hidden">
+    <!-- Atmospheric Architectural Lounge Background -->
+    <div class="absolute inset-0 z-0">
+      <img
+        src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=2000&q=85"
+        onerror="this.src='https://placehold.co/1920x1080/0D0B0A/E6C896?text=SPOT+CAFE+LOUNGE'"
+        alt="SPOT CAFE Dark Luxury Architectural Interior"
+        class="w-full h-full object-cover object-center opacity-25 scale-105"
+      />
+      <!-- Deep Obsidian & Warm Spotlight Overlays -->
+      <div class="absolute inset-0 bg-gradient-to-b from-obsidian/90 via-obsidian/75 to-obsidian"></div>
+      <div class="absolute inset-0 bg-spotlight-radial"></div>
+      <!-- Warm Architectural Wall Sconce Glows -->
+      <div class="hidden md:block absolute top-24 left-[16%] w-72 h-72 rounded-full bg-champagne/10 blur-[100px] pointer-events-none"></div>
+      <div class="hidden md:block absolute top-32 right-[16%] w-72 h-72 rounded-full bg-bronze/10 blur-[100px] pointer-events-none"></div>
+    </div>
+
+    <!-- Floating Champagne Gold Coffee Bean Watermarks (Matching Reference Corners) -->
+    <svg class="animate-bean-1 absolute top-24 -left-10 sm:left-6 w-44 h-44 sm:w-64 sm:h-64 text-champagne/[0.08] pointer-events-none z-0" viewBox="0 0 200 200" fill="none">
+      <ellipse cx="100" cy="100" rx="58" ry="86" stroke="currentColor" stroke-width="5"/>
+      <ellipse cx="100" cy="100" rx="48" ry="74" stroke="currentColor" stroke-width="2"/>
+      <path d="M100 18C74 66 126 134 100 182" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+
+    <svg class="animate-bean-2 absolute bottom-12 -right-10 sm:right-8 w-48 h-48 sm:w-72 sm:h-72 text-champagne/[0.08] pointer-events-none z-0" viewBox="0 0 200 200" fill="none">
+      <ellipse cx="100" cy="100" rx="58" ry="86" stroke="currentColor" stroke-width="5"/>
+      <ellipse cx="100" cy="100" rx="48" ry="74" stroke="currentColor" stroke-width="2"/>
+      <path d="M100 18C74 66 126 134 100 182" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+
+    <!-- Main Hero Content -->
+    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center">
+
+      <!-- Iconic Circular SPOT CAFÉ Emblem Logo (Exact Reference Match) -->
+      <div class="mb-7 relative group">
+        <div class="absolute -inset-3 rounded-full bg-champagne/20 blur-xl opacity-75 group-hover:opacity-100 transition duration-500"></div>
+        <div class="relative w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-obsidian/95 border-2 border-champagne/80 shadow-gold-glow flex items-center justify-center p-1.5">
+          <svg viewBox="0 0 240 240" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Outer & Inner Concentric Gold Rings -->
+            <circle cx="120" cy="120" r="113" stroke="url(#goldRing)" stroke-width="3"/>
+            <circle cx="120" cy="120" r="105" stroke="url(#goldRing)" stroke-width="1.2" stroke-opacity="0.65"/>
+
+            <!-- Subtle Top-Left Coffee Bean Silhouette inside Emblem -->
+            <g transform="translate(66, 62) rotate(-32)" opacity="0.24">
+              <ellipse cx="0" cy="0" rx="22" ry="34" stroke="#E6C896" stroke-width="2.5"/>
+              <path d="M0 -30C-10 -10 10 10 0 30" stroke="#E6C896" stroke-width="2.2"/>
+            </g>
+
+            <!-- Rising Aromatic Steam Swirl above 'O' -->
+            <path d="M126 42C126 42 114 55 124 67C134 79 120 89 120 89" stroke="#F7E8D0" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M137 49C137 49 129 58 135 66C141 74 132 82 132 82" stroke="#E6C896" stroke-width="2.5" stroke-linecap="round"/>
+
+            <!-- SP -->
+            <text x="34" y="136" fill="#F7E8D0" font-family="Cinzel, serif" font-weight="700" font-size="43" letter-spacing="1">SP</text>
+
+            <!-- Stylized Coffee Bean replacing 'O' -->
+            <g transform="translate(123, 121) rotate(-22)">
+              <ellipse cx="0" cy="0" rx="18" ry="24" fill="#161311" stroke="#E6C896" stroke-width="4"/>
+              <path d="M0 -20C-7 -7 7 7 0 20" stroke="#F7E8D0" stroke-width="3.2" stroke-linecap="round"/>
+            </g>
+
+            <!-- T -->
+            <text x="152" y="136" fill="#F7E8D0" font-family="Cinzel, serif" font-weight="700" font-size="43">T</text>
+
+            <!-- Horizontal Hairlines Flanking CAFÉ -->
+            <line x1="46" y1="158" x2="80" y2="158" stroke="#E6C896" stroke-width="1.2" stroke-opacity="0.7"/>
+            <text x="120" y="163" text-anchor="middle" fill="#E6C896" font-family="Plus Jakarta Sans, sans-serif" font-weight="600" font-size="14" letter-spacing="6">CAFÉ</text>
+            <line x1="160" y1="158" x2="194" y2="158" stroke="#E6C896" stroke-width="1.2" stroke-opacity="0.7"/>
+
+            <!-- Tagline inside Emblem -->
+            <text x="120" y="183" text-anchor="middle" fill="#F7E8D0" fill-opacity="0.85" font-family="Plus Jakarta Sans, sans-serif" font-weight="400" font-size="9.5" letter-spacing="0.6">Your Place. Your Moment.</text>
+
+            <defs>
+              <linearGradient id="goldRing" x1="0" y1="0" x2="240" y2="240" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F7E8D0"/>
+                <stop offset="0.5" stop-color="#E6C896"/>
+                <stop offset="1" stop-color="#B8955E"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Flanking Lines + "YOUR PLACE. YOUR MOMENT." -->
+      <div class="flex items-center justify-center gap-4 w-full max-w-md mb-4">
+        <span class="h-[1px] flex-1 bg-gradient-to-r from-transparent to-champagne/70"></span>
+        <span class="text-xs sm:text-sm font-semibold tracking-[0.35em] text-champagne uppercase">Your Place. Your Moment.</span>
+        <span class="h-[1px] flex-1 bg-gradient-to-l from-transparent to-champagne/70"></span>
+      </div>
+
+      <!-- Editorial Serif Display Headline -->
+      <h1 class="font-serifDisplay font-bold text-4xl sm:text-6xl md:text-7xl tracking-[0.06em] uppercase leading-[1.08] text-gold-metallic mb-6">
+        CRAFTED FOR<br />THE NIGHT &amp; SOUL
+      </h1>
+
+      <!-- Divider with Mini Coffee Bean Icon & Four Pillars -->
+      <div class="w-full max-w-xl flex flex-col items-center mb-8">
+        <div class="flex items-center gap-3 w-full mb-3">
+          <span class="h-[1px] flex-1 bg-champagne/35"></span>
+          <svg class="w-4 h-4 text-champagne" viewBox="0 0 24 24" fill="none">
+            <ellipse cx="12" cy="12" rx="6" ry="9" transform="rotate(25 12 12)" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M15 5C11 10 13 14 9 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span class="h-[1px] flex-1 bg-champagne/35"></span>
+        </div>
+        <p class="text-xs sm:text-base font-medium tracking-[0.32em] sm:tracking-[0.42em] text-cream/90 uppercase">
+          COFFEE &bull; MUSIC &bull; SOCIAL &bull; FUN
+        </p>
+      </div>
+
+      <!-- Primary CTAs -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mb-12">
+        <a href="#menu" class="w-full sm:w-auto px-8 py-4 rounded-full bg-gold-gradient text-obsidian font-bold text-sm tracking-wider uppercase shadow-gold-glow hover:brightness-105 hover:-translate-y-0.5 transition flex items-center justify-center gap-2.5">
+          <i data-lucide="coffee" class="w-4 h-4"></i>
+          <span>Explore Menu</span>
+        </a>
+        <a href="#qr-pass" class="w-full sm:w-auto px-8 py-4 rounded-full glass-panel border border-champagne/50 text-cream font-semibold text-sm tracking-wider uppercase hover:border-champagne hover:bg-espresso transition flex items-center justify-center gap-2.5">
+          <i data-lucide="qr-code" class="w-4 h-4 text-champagne"></i>
+          <span>Scan Digital QR</span>
+        </a>
+      </div>
+
+      <!-- Reference Location Pill Badge -->
+      <div class="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-obsidian/90 border border-champagne/45 shadow-gold-card">
+        <div class="w-8 h-8 rounded-full bg-champagne/15 border border-champagne/40 flex items-center justify-center text-champagne shrink-0">
+          <i data-lucide="map-pin" class="w-4 h-4"></i>
+        </div>
+        <div class="text-left">
+          <p class="text-xs sm:text-sm font-semibold text-cream tracking-wide">City Wake – RST University</p>
+          <p class="text-[11px] text-champagne/85 tracking-widest uppercase">Sadat City</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE FILTERABLE DIGITAL MENU SECTION -->
+  <section id="menu" class="relative py-24 bg-espresso/60 border-t border-champagne/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-semibold tracking-[0.35em] text-champagne uppercase">Curated Artisanal Menu</span>
+        <h2 class="font-serifDisplay text-3xl sm:text-5xl font-bold text-cream mt-2 mb-4 tracking-wide">Signature Pour &amp; Bites</h2>
+        <p class="text-sm sm:text-base text-muted leading-relaxed">
+          Roasted single-origin beans, velvet cold brews, and warm artisanal pastries crafted for late-night conversations at City Wake.
+        </p>
+      </div>
+
+      <!-- Active Table Order Bar + Category Filter Pills -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10">
+        <!-- Category Filters -->
+        <div id="category-filters" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-2 lg:pb-0">
+          <button data-category="All" class="category-btn active px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition whitespace-nowrap bg-gold-gradient text-obsidian shadow-gold-glow">
+            All Selections
+          </button>
+          <button data-category="Signature Coffee" class="category-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium tracking-wide transition whitespace-nowrap bg-obsidian/80 text-cream/80 border border-champagne/25 hover:border-champagne/60">
+            Signature Coffee
+          </button>
+          <button data-category="Cold Brew & Iced" class="category-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium tracking-wide transition whitespace-nowrap bg-obsidian/80 text-cream/80 border border-champagne/25 hover:border-champagne/60">
+            Cold Brew &amp; Iced
+          </button>
+          <button data-category="Artisanal Pastries" class="category-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium tracking-wide transition whitespace-nowrap bg-obsidian/80 text-cream/80 border border-champagne/25 hover:border-champagne/60">
+            Artisanal Pastries
+          </button>
+          <button data-category="Social Bites" class="category-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium tracking-wide transition whitespace-nowrap bg-obsidian/80 text-cream/80 border border-champagne/25 hover:border-champagne/60">
+            Social Bites
+          </button>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative w-full lg:w-72 shrink-0">
+          <i data-lucide="search" class="w-4 h-4 text-champagne/70 absolute left-4 top-1/2 -translate-y-1/2"></i>
+          <input
+            type="text"
+            id="menu-search"
+            placeholder="Search espresso, croissant..."
+            class="w-full pl-11 pr-4 py-2.5 rounded-full bg-obsidian border border-champagne/25 text-sm text-cream placeholder:text-muted focus:outline-none focus:border-champagne transition"
+          />
+        </div>
+      </div>
+
+      <!-- Menu Items Grid -->
+      <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- VIBE & EXPERIENCE SECTION (4 PILLARS: COFFEE • MUSIC • SOCIAL • FUN) -->
+  <section id="experience" class="relative py-24 bg-obsidian border-t border-champagne/15 overflow-hidden">
+    <div class="absolute inset-0 bg-spotlight-radial opacity-70 pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <span class="text-xs font-semibold tracking-[0.35em] text-champagne uppercase">The Spot Atmosphere</span>
+        <h2 class="font-serifDisplay text-3xl sm:text-5xl font-bold text-cream mt-2 mb-4">Four Pillars of Your Moment</h2>
+        <p class="text-sm sm:text-base text-muted">
+          More than a specialty coffee bar—an architectural sanctuary designed for focus by day and vibrant social energy by night.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Pillar 1: Coffee -->
+        <div class="glass-panel rounded-3xl p-7 hover:border-champagne/50 transition duration-300 group">
+          <div class="w-14 h-14 rounded-2xl bg-champagne/10 border border-champagne/30 flex items-center justify-center text-champagne mb-6 group-hover:scale-110 transition-transform">
+            <i data-lucide="flame" class="w-7 h-7"></i>
+          </div>
+          <span class="text-[11px] font-bold tracking-[0.28em] text-champagne uppercase">01 &bull; Craft</span>
+          <h3 class="font-serifDisplay text-2xl font-bold text-cream mt-1 mb-3">COFFEE</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Precision-pulled espresso, Ethiopian single-origin pour-overs, and house-infused velvet syrups crafted by passionate baristas.
+          </p>
+        </div>
+
+        <!-- Pillar 2: Music -->
+        <div class="glass-panel rounded-3xl p-7 hover:border-champagne/50 transition duration-300 group">
+          <div class="w-14 h-14 rounded-2xl bg-champagne/10 border border-champagne/30 flex items-center justify-center text-champagne mb-6 group-hover:scale-110 transition-transform">
+            <i data-lucide="disc-3" class="w-7 h-7"></i>
+          </div>
+          <span class="text-[11px] font-bold tracking-[0.28em] text-champagne uppercase">02 &bull; Acoustics</span>
+          <h3 class="font-serifDisplay text-2xl font-bold text-cream mt-1 mb-3">MUSIC</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Curated deep lounge beats, acoustic weekend sessions, and warm ambient soundscapes tuned for effortless conversation.
+          </p>
+        </div>
+
+        <!-- Pillar 3: Social -->
+        <div class="glass-panel rounded-3xl p-7 hover:border-champagne/50 transition duration-300 group">
+          <div class="w-14 h-14 rounded-2xl bg-champagne/10 border border-champagne/30 flex items-center justify-center text-champagne mb-6 group-hover:scale-110 transition-transform">
+            <i data-lucide="users" class="w-7 h-7"></i>
+          </div>
+          <span class="text-[11px] font-bold tracking-[0.28em] text-champagne uppercase">03 &bull; Community</span>
+          <h3 class="font-serifDisplay text-2xl font-bold text-cream mt-1 mb-3">SOCIAL</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Plush charcoal velvet seating and warm spotlight tables steps from RST University—built for study crews and late-night catchups.
+          </p>
+        </div>
+
+        <!-- Pillar 4: Fun -->
+        <div class="glass-panel rounded-3xl p-7 hover:border-champagne/50 transition duration-300 group">
+          <div class="w-14 h-14 rounded-2xl bg-champagne/10 border border-champagne/30 flex items-center justify-center text-champagne mb-6 group-hover:scale-110 transition-transform">
+            <i data-lucide="sparkles" class="w-7 h-7"></i>
+          </div>
+          <span class="text-[11px] font-bold tracking-[0.28em] text-champagne uppercase">04 &bull; Energy</span>
+          <h3 class="font-serifDisplay text-2xl font-bold text-cream mt-1 mb-3">FUN</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Signature mocktail nights, tabletop board games, and interactive live events that turn ordinary evenings into unforgettable memories.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE TABLE QR CODE GENERATOR & DIGITAL MENU PASS -->
+  <section id="qr-pass" class="relative py-24 bg-espresso border-t border-champagne/15">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="glass-panel rounded-[2rem] p-6 sm:p-10 lg:p-14 shadow-gold-card border border-champagne/30">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+          <!-- Left Column: Controls & Instructions -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-champagne/10 border border-champagne/30 text-champagne text-xs font-semibold tracking-widest uppercase">
+              <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+              <span>Smart Table Experience</span>
+            </div>
+
+            <h2 class="font-serifDisplay text-3xl sm:text-4xl lg:text-5xl font-bold text-cream leading-tight">
+              Instant Table QR &amp; Digital Menu Pass
+            </h2>
+
+            <p class="text-sm sm:text-base text-muted leading-relaxed">
+              Select your table number below to generate a custom champagne-gold QR pass. Guests can scan with any smartphone camera to open the live menu pre-linked to their exact table, or staff can download print-ready table cards.
+            </p>
+
+            <!-- Table Selector & Custom Note -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div>
+                <label for="table-selector" class="block text-xs font-semibold tracking-wider text-champagne uppercase mb-2">
+                  Select Table / Zone
+                </label>
+                <div class="relative">
+                  <select id="table-selector" class="w-full appearance-none px-4 py-3.5 rounded-2xl bg-obsidian border border-champagne/35 text-cream text-sm font-medium focus:outline-none focus:border-champagne transition cursor-pointer">
+                    <!-- Populated with Tables 01 - 20 + VIP & Takeaway -->
+                  </select>
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-champagne absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold tracking-wider text-champagne uppercase mb-2">
+                  Live Encoded Menu URL
+                </label>
+                <div class="flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-obsidian/90 border border-champagne/20 text-xs text-muted overflow-hidden">
+                  <span id="qr-url-preview" class="truncate flex-1 font-mono text-cream/80">https://spotcafe.eg/?table=04#menu</span>
+                  <button onclick="copyMenuLink()" title="Copy Link" class="text-champagne hover:text-cream transition shrink-0">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <button onclick="downloadQRPass()" class="px-7 py-3.5 rounded-full bg-gold-gradient text-obsidian font-bold text-xs sm:text-sm tracking-wider uppercase shadow-gold-glow hover:brightness-105 active:scale-95 transition flex items-center gap-2.5">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Download QR Pass (PNG)</span>
+              </button>
+
+              <button onclick="simulateScanTest()" class="px-6 py-3.5 rounded-full bg-obsidian border border-champagne/40 text-cream font-semibold text-xs sm:text-sm tracking-wider uppercase hover:border-champagne transition flex items-center gap-2">
+                <i data-lucide="smartphone" class="w-4 h-4 text-champagne"></i>
+                <span>Simulate Guest Scan</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column: Luxury Physical/Digital Table Card Preview -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div id="printable-qr-card" class="w-full max-w-[330px] rounded-[2rem] bg-obsidian border-2 border-champagne/60 p-7 text-center shadow-gold-glow relative overflow-hidden">
+              <!-- Subtle Corner Glow -->
+              <div class="absolute -top-16 -right-16 w-36 h-36 rounded-full bg-champagne/15 blur-2xl pointer-events-none"></div>
+
+              <!-- Card Header -->
+              <div class="flex flex-col items-center mb-5">
+                <span class="font-serifDisplay font-bold text-xl tracking-[0.2em] text-cream">SPOT CAFÉ</span>
+                <span class="text-[10px] tracking-[0.28em] text-champagne uppercase mt-0.5">Your Place. Your Moment.</span>
+              </div>
+
+              <!-- Scannable QR Code Frame -->
+              <div class="relative mx-auto w-52 h-52 rounded-2xl bg-[#161311] border border-champagne/45 p-3.5 flex items-center justify-center shadow-inner mb-5">
+                <div id="qrcode-container" class="w-full h-full flex items-center justify-center"></div>
+              </div>
+
+              <!-- Dynamic Table Pill -->
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-champagne/15 border border-champagne/40 mb-3">
+                <span class="w-2 h-2 rounded-full bg-champagne"></span>
+                <span id="qr-card-table-label" class="font-serifDisplay font-bold text-sm tracking-widest text-cream uppercase">TABLE 04</span>
+              </div>
+
+              <p class="text-xs text-muted">Scan with your camera to browse menu &amp; order directly to your seat</p>
+
+              <div class="mt-4 pt-3 border-t border-champagne/15 text-[10px] tracking-[0.22em] text-champagne/75 uppercase">
+                City Wake &bull; RST University
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCATION & HOURS FOOTER -->
+  <footer id="location" class="bg-obsidian border-t border-champagne/20 pt-20 pb-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-14 border-b border-champagne/15">
+
+        <!-- Brand Column -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full border border-champagne/60 flex items-center justify-center text-champagne font-serifDisplay font-bold text-lg">
+              S
+            </div>
+            <div>
+              <h3 class="font-serifDisplay font-bold text-xl tracking-widest text-cream">SPOT CAFÉ</h3>
+              <p class="text-xs text-champagne tracking-widest uppercase">Your Place. Your Moment.</p>
+            </div>
+          </div>
+          <p class="text-sm text-muted max-w-md leading-relaxed">
+            An elevated specialty coffeehouse and social lounge in the heart of Sadat City. Designed for refined taste, warm acoustic evenings, and unforgettable company.
+          </p>
+          <p class="text-xs font-semibold tracking-[0.3em] text-champagne/90 uppercase pt-1">
+            COFFEE &bull; MUSIC &bull; SOCIAL &bull; FUN
+          </p>
+        </div>
+
+        <!-- Location Column -->
+        <div class="space-y-3">
+          <h4 class="font-serifDisplay font-bold text-base tracking-wider text-cream uppercase">Visit Us</h4>
+          <div class="flex items-start gap-3 text-sm text-muted">
+            <i data-lucide="map-pin" class="w-4 h-4 text-champagne shrink-0 mt-1"></i>
+            <div>
+              <p class="text-cream font-medium">City Wake – RST University</p>
+              <p>Sadat City, Monufia Governorate, Egypt</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 text-sm text-muted">
+            <i data-lucide="phone" class="w-4 h-4 text-champagne shrink-0"></i>
+            <span>+20 100 555 0194</span>
+          </div>
+        </div>
+
+        <!-- Opening Hours Column -->
+        <div class="space-y-3">
+          <h4 class="font-serifDisplay font-bold text-base tracking-wider text-cream uppercase">Opening Hours</h4>
+          <ul class="space-y-2 text-sm text-muted">
+            <li class="flex justify-between">
+              <span>Sat – Wed</span>
+              <span class="text-cream font-medium">08:00 AM – 01:00 AM</span>
+            </li>
+            <li class="flex justify-between">
+              <span>Thu – Fri</span>
+              <span class="text-champagne font-medium">08:00 AM – 03:00 AM</span>
+            </li>
+          </ul>
+          <div class="pt-2">
+            <span class="inline-flex items-center gap-2 text-xs text-emerald-400">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Open Now &bull; Walk-ins Welcome
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Copyright -->
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+        <p>&copy; 2026 SPOT CAFÉ Sadat City. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+          <a href="#hero" class="hover:text-champagne transition">Back to Top</a>
+          <a href="#menu" class="hover:text-champagne transition">Digital Menu</a>
+          <a href="#qr-pass" class="hover:text-champagne transition">Table QR</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE TABLE ORDER / TRAY DRAWER -->
+  <div id="order-drawer-backdrop" onclick="toggleOrderDrawer()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300"></div>
+
+  <aside id="order-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-espresso border-l border-champagne/30 z-50 translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+    <!-- Drawer Header -->
+    <div class="p-6 border-b border-champagne/20 flex items-center justify-between bg-obsidian">
+      <div>
+        <span class="text-[11px] font-semibold tracking-[0.25em] text-champagne uppercase">Live Table Order</span>
+        <h3 class="font-serifDisplay text-xl font-bold text-cream mt-0.5">Your Spot Tray &bull; <span id="drawer-table-name" class="text-champagne">Table 04</span></h3>
+      </div>
+      <button onclick="toggleOrderDrawer()" class="w-10 h-10 rounded-full bg-espresso border border-champagne/25 flex items-center justify-center text-cream hover:border-champagne transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Drawer Items Container -->
+    <div id="drawer-items-list" class="flex-1 overflow-y-auto p-6 space-y-4">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Drawer Footer / Checkout -->
+    <div class="p-6 bg-obsidian border-t border-champagne/20 space-y-4">
+      <div class="space-y-1.5 text-sm">
+        <div class="flex justify-between text-muted">
+          <span>Subtotal</span>
+          <span id="drawer-subtotal">0 EGP</span>
+        </div>
+        <div class="flex justify-between text-muted">
+          <span>Service &amp; Table Prep</span>
+          <span class="text-champagne">Complimentary</span>
+        </div>
+        <div class="flex justify-between text-base font-bold text-cream pt-2 border-t border-champagne/15">
+          <span>Total Amount</span>
+          <span id="drawer-total" class="text-champagne">0 EGP</span>
+        </div>
+      </div>
+
+      <button id="place-order-btn" onclick="submitTableOrder()" class="w-full py-4 rounded-full bg-gold-gradient text-obsidian font-bold text-sm tracking-wider uppercase shadow-gold-glow hover:brightness-105 active:scale-95 transition flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+        <i data-lucide="bell-ring" class="w-4 h-4"></i>
+        <span>Send Order to Barista</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    // 1. Curated Menu Dataset (EGP Pricing, High-Res Photography, Tasting Notes & Badges)
+    const MENU_ITEMS = [
+      {
+        id: 'spot-signature-latte',
+        name: 'Spot Gold Velvet Latte',
+        category: 'Signature Coffee',
+        price: 95,
+        badge: 'House Signature',
+        notes: 'Double ristretto, caramelized hazelnut reduction, silky micro-foam & 24k gold dust.',
+        image: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'obsidian-spanish-cortado',
+        name: 'Obsidian Spanish Cortado',
+        category: 'Signature Coffee',
+        price: 85,
+        badge: 'Bestseller',
+        notes: 'Dark-roasted Brazilian & Ethiopian blend balanced with warm condensed cream.',
+        image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'ethiopian-v60',
+        name: 'Yirgacheffe V60 Pour-Over',
+        category: 'Signature Coffee',
+        price: 105,
+        badge: 'Single Origin',
+        notes: 'Hand-brewed floral clarity with delicate jasmine, bergamot, and dark cocoa finish.',
+        image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'champagne-cold-brew',
+        name: '18-Hour Bourbon Vanilla Cold Brew',
+        category: 'Cold Brew & Iced',
+        price: 110,
+        badge: 'Slow Steeped',
+        notes: 'Steeped 18 hours over crystal ice, topped with Madagascar vanilla sweet cream.',
+        image: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'salted-caramel-shaken',
+        name: 'Iced Salted Caramel Espresso',
+        category: 'Cold Brew & Iced',
+        price: 100,
+        badge: 'Student Favorite',
+        notes: 'Shaken double espresso over smoked sea-salt caramel and chilled oat or whole milk.',
+        image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'pistachio-affogato',
+        name: 'Bronte Pistachio Affogato',
+        category: 'Cold Brew & Iced',
+        price: 125,
+        badge: 'Chef Special',
+        notes: 'Artisanal roasted pistachio gelato drowned tableside in hot Spot signature espresso.',
+        image: 'https://images.unsplash.com/photo-1579954115545-a95591f28bfc?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'pistachio-cruffin',
+        name: 'Crushed Pistachio & Rose Cruffin',
+        category: 'Artisanal Pastries',
+        price: 115,
+        badge: 'Baked Fresh',
+        notes: 'Flaky French laminated pastry filled with Sicilian pistachio praline cream.',
+        image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'san-sebastian-cheesecake',
+        name: 'Burnt San Sebastian Cheesecake',
+        category: 'Artisanal Pastries',
+        price: 135,
+        badge: 'Most Ordered',
+        notes: 'Caramelized Basque-style creamy cheesecake served with warm Belgian dark ganache.',
+        image: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'truffle-brioche-sliders',
+        name: 'Truffle Halloumi & Brioche Trio',
+        category: 'Social Bites',
+        price: 155,
+        badge: 'Shareable',
+        notes: 'Grilled halloumi, black truffle aioli, sun-dried tomatoes & arugula on toasted brioche.',
+        image: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=80'
+      }
+    ];
+
+    // 2. Application State
+    let selectedCategory = 'All';
+    let searchQuery = '';
+    let selectedTable = 'Table 04';
+    let cart = []; // Array of { item, qty }
+    let qrCodeInstance = null;
+
+    // 3. Initialize App on DOM Load
+    document.addEventListener('DOMContentLoaded', () => {
+      // Check URL query parameter for ?table=XX
+      const params = new URLSearchParams(window.location.search);
+      const tableParam = params.get('table');
+      if (tableParam) {
+        selectedTable = tableParam.toLowerCase().includes('takeaway') || tableParam.toLowerCase().includes('vip')
+          ? tableParam
+          : `Table ${tableParam.padStart(2, '0')}`;
+      }
+
+      populateTableSelector();
+      renderMenu();
+      updateCartUI();
+      generateTableQR(selectedTable);
+      lucide.createIcons();
+
+      // Event Listeners for Category Filter Buttons
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.category-btn').forEach(b => {
+            b.classList.remove('active', 'bg-gold-gradient', 'text-obsidian', 'shadow-gold-glow', 'font-semibold');
+            b.classList.add('bg-obsidian/80', 'text-cream/80', 'border', 'border-champagne/25', 'font-medium');
+          });
+          btn.classList.add('active', 'bg-gold-gradient', 'text-obsidian', 'shadow-gold-glow', 'font-semibold');
+          btn.classList.remove('bg-obsidian/80', 'text-cream/80', 'border', 'border-champagne/25', 'font-medium');
+
+          selectedCategory = btn.getAttribute('data-category');
+          renderMenu();
+        });
+      });
+
+      // Live Search Input
+      document.getElementById('menu-search').addEventListener('input', (e) => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        renderMenu();
+      });
+
+      // Table Selector Change
+      document.getElementById('table-selector').addEventListener('change', (e) => {
+        selectedTable = e.target.value;
+        updateTableBadges();
+        generateTableQR(selectedTable);
+        showToast(`Active seat switched to ${selectedTable}`);
+      });
+    });
+
+    // 4. Render Filterable Menu Cards
+    function renderMenu() {
+      const grid = document.getElementById('menu-grid');
+      const filtered = MENU_ITEMS.filter(item => {
+        const matchesCat = selectedCategory === 'All' || item.category === selectedCategory;
+        const matchesQuery = item.name.toLowerCase().includes(searchQuery) ||
+                             item.notes.toLowerCase().includes(searchQuery) ||
+                             item.category.toLowerCase().includes(searchQuery);
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-16 glass-panel rounded-3xl">
+            <p class="font-serifDisplay text-xl text-cream mb-2">No matching items found</p>
+            <p class="text-sm text-muted">Try clearing your search filter or exploring another category.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <article class="glass-panel rounded-3xl overflow-hidden flex flex-col justify-between group hover:border-champagne/50 transition duration-300 shadow-gold-card">
+          <div>
+            <!-- Image Container -->
+            <div class="relative h-56 overflow-hidden bg-obsidian">
+              <img
+                src="${item.image}"
+                onerror="this.src='https://placehold.co/800x600/161311/E6C896?text=SPOT+CAFE'"
+                alt="${item.name}"
+                class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500"
+                loading="lazy"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-black/30"></div>
+
+              <!-- Badge -->
+              <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-obsidian/85 backdrop-blur-md border border-champagne/40 text-[11px] font-semibold tracking-wider text-champagne uppercase">
+                ${item.badge}
+              </span>
+
+              <!-- Price Pill -->
+              <div class="absolute bottom-3 right-4 px-3.5 py-1 rounded-full bg-gold-gradient text-obsidian font-bold text-sm shadow-lg">
+                ${item.price} EGP
+              </div>
+            </div>
+
+            <!-- Content -->
+            <div class="p-6 pb-4">
+              <span class="text-[11px] font-medium tracking-[0.2em] text-champagne/80 uppercase">${item.category}</span>
+              <h3 class="font-serifDisplay text-xl font-bold text-cream mt-1 mb-2 group-hover:text-champagne transition-colors">
+                ${item.name}
+              </h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                ${item.notes}
+              </p>
+            </div>
+          </div>
+
+          <!-- Add to Table Tray Action -->
+          <div class="px-6 pb-6 pt-2">
+            <button
+              onclick="addToCart('${item.id}')"
+              class="w-full py-3 rounded-2xl bg-obsidian border border-champagne/35 text-cream text-xs sm:text-sm font-semibold tracking-wider uppercase hover:bg-gold-gradient hover:text-obsidian hover:border-transparent active:scale-95 transition flex items-center justify-center gap-2"
+            >
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add to ${selectedTable}</span>
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    // 5. Table Selector & QR Code Generator
+    function populateTableSelector() {
+      const selector = document.getElementById('table-selector');
+      const options = [];
+      for (let i = 1; i <= 20; i++) {
+        const label = `Table ${String(i).padStart(2, '0')}`;
+        options.push(`<option value="${label}">${label} — Main Lounge</option>`);
+      }
+      options.push(`<option value="VIP Booth 01">VIP Booth 01 — Mezzanine</option>`);
+      options.push(`<option value="VIP Booth 02">VIP Booth 02 — Mezzanine</option>`);
+      options.push(`<option value="Takeaway Express">Takeaway Express — Bar Counter</option>`);
+
+      selector.innerHTML = options.join('');
+      selector.value = selectedTable;
+      updateTableBadges();
+    }
+
+    function updateTableBadges() {
+      document.getElementById('nav-table-badge').textContent = selectedTable;
+      document.getElementById('drawer-table-name').textContent = selectedTable;
+      document.getElementById('qr-card-table-label').textContent = selectedTable.toUpperCase();
+      renderMenu(); // Update button labels on cards
+    }
+
+    function generateTableQR(tableName) {
+      const container = document.getElementById('qrcode-container');
+      container.innerHTML = '';
+
+      // Construct clean URL with table parameter
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const tableSlug = encodeURIComponent(tableName.replace('Table ', ''));
+      const fullScanUrl = `${baseUrl}?table=${tableSlug}#menu`;
+
+      document.getElementById('qr-url-preview').textContent = fullScanUrl;
+
+      qrCodeInstance = new QRCode(container, {
+        text: fullScanUrl,
+        width: 176,
+        height: 176,
+        colorDark: '#F7E8D0',   // Warm Champagne Cream modules
+        colorLight: '#161311',  // Deep Espresso background
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    // Export high-resolution branded QR Pass PNG via Canvas
+    function downloadQRPass() {
+      const qrCanvas = document.querySelector('#qrcode-container canvas');
+      if (!qrCanvas) {
+        showToast('Generating QR code, please try again.');
+        return;
+      }
+
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = 720;
+      exportCanvas.height = 960;
+      const ctx = exportCanvas.getContext('2d');
+
+      // Obsidian Card Background
+      ctx.fillStyle = '#0D0B0A';
+      ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+      // Champagne Gold Double Border
+      ctx.strokeStyle = '#E6C896';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(28, 28, exportCanvas.width - 56, exportCanvas.height - 56);
+
+      ctx.strokeStyle = 'rgba(230, 200, 150, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(42, 42, exportCanvas.width - 84, exportCanvas.height - 84);
+
+      // Brand Title
+      ctx.fillStyle = '#F7E8D0';
+      ctx.font = 'bold 46px Cinzel, Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SPOT CAFÉ', exportCanvas.width / 2, 130);
+
+      // Tagline
+      ctx.fillStyle = '#E6C896';
+      ctx.font = '600 20px sans-serif';
+      ctx.fillText('YOUR PLACE. YOUR MOMENT.', exportCanvas.width / 2, 170);
+
+      // QR Framing Box
+      const qrSize = 420;
+      const qrX = (exportCanvas.width - qrSize) / 2;
+      const qrY = 225;
+      ctx.fillStyle = '#161311';
+      ctx.fillRect(qrX - 24, qrY - 24, qrSize + 48, qrSize + 48);
+      ctx.strokeStyle = '#E6C896';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(qrX - 24, qrY - 24, qrSize + 48, qrSize + 48);
+
+      // Draw Scannable QR Code
+      ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
+
+      // Table Number Label
+      ctx.fillStyle = '#F7E8D0';
+      ctx.font = 'bold 36px Cinzel, Georgia, serif';
+      ctx.fillText(selectedTable.toUpperCase(), exportCanvas.width / 2, 745);
+
+      // Subtitle & Location
+      ctx.fillStyle = '#9C8E7E';
+      ctx.font = '20px sans-serif';
+      ctx.fillText('Scan to explore our digital menu & order', exportCanvas.width / 2, 795);
+
+      ctx.fillStyle = '#E6C896';
+      ctx.font = '600 18px sans-serif';
+      ctx.fillText('CITY WAKE – RST UNIVERSITY, SADAT CITY', exportCanvas.width / 2, 875);
+
+      // Trigger PNG Download
+      const link = document.createElement('a');
+      link.download = `SPOT-CAFE-${selectedTable.replace(/\s+/g, '-')}-QR.png`;
+      link.href = exportCanvas.toDataURL('image/png');
+      link.click();
+
+      showToast(`Downloaded ${selectedTable} QR Pass`);
+    }
+
+    function copyMenuLink() {
+      const text = document.getElementById('qr-url-preview').textContent;
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('Table menu link copied to clipboard');
+    }
+
+    function simulateScanTest() {
+      showToast(`Simulated scan for ${selectedTable} — scrolling to menu`);
+      document.getElementById('menu').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 6. Cart / Table Tray Operations
+    function addToCart(itemId) {
+      const product = MENU_ITEMS.find(i => i.id === itemId);
+      if (!product) return;
+
+      const existing = cart.find(entry => entry.item.id === itemId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ item: product, qty: 1 });
+      }
+
+      updateCartUI();
+      showToast(`Added ${product.name} to ${selectedTable}`);
+    }
+
+    function updateQty(itemId, delta) {
+      const idx = cart.findIndex(entry => entry.item.id === itemId);
+      if (idx === -1) return;
+
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((sum, entry) => sum + entry.qty, 0);
+      const totalPrice = cart.reduce((sum, entry) => sum + (entry.item.price * entry.qty), 0);
+
+      document.getElementById('cart-count-badge').textContent = totalItems;
+      document.getElementById('drawer-subtotal').textContent = `${totalPrice} EGP`;
+      document.getElementById('drawer-total').textContent = `${totalPrice} EGP`;
+
+      const placeBtn = document.getElementById('place-order-btn');
+      placeBtn.disabled = cart.length === 0;
+
+      const listContainer = document.getElementById('drawer-items-list');
+      if (cart.length === 0) {
+        listContainer.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12">
+            <div class="w-16 h-16 rounded-full bg-obsidian border border-champagne/25 flex items-center justify-center text-champagne/60 mb-4">
+              <i data-lucide="coffee" class="w-7 h-7"></i>
+            </div>
+            <p class="font-serifDisplay text-lg text-cream">Your tray is empty</p>
+            <p class="text-xs text-muted max-w-xs mt-1">Select handcrafted coffees or warm pastries from the menu to build your table order.</p>
+          </div>
+        `;
+      } else {
+        listContainer.innerHTML = cart.map(({ item, qty }) => `
+          <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-obsidian/90 border border-champagne/20">
+            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover shrink-0" />
+            <div class="flex-1 min-w-0">
+              <h4 class="font-serifDisplay font-bold text-sm text-cream truncate">${item.name}</h4>
+              <p class="text-xs text-champagne font-semibold mt-0.5">${item.price * qty} EGP</p>
+            </div>
+            <div class="flex items-center gap-2 bg-espresso rounded-full border border-champagne/25 px-2 py-1">
+              <button onclick="updateQty('${item.id}', -1)" class="w-6 h-6 rounded-full flex items-center justify-center text-cream hover:text-champagne">
+                <i data-lucide="minus" class="w-3 h-3"></i>
+              </button>
+              <span class="text-xs font-bold text-cream w-4 text-center">${qty}</span>
+              <button onclick="updateQty('${item.id}', 1)" class="w-6 h-6 rounded-full flex items-center justify-center text-cream hover:text-champagne">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    function toggleOrderDrawer() {
+      const backdrop = document.getElementById('order-drawer-backdrop');
+      const drawer = document.getElementById('order-drawer');
+      const isClosed = drawer.classList.contains('translate-x-full');
+
+      if (isClosed) {
+        backdrop.classList.remove('hidden');
+        setTimeout(() => {
+          backdrop.classList.remove('opacity-0');
+          drawer.classList.remove('translate-x-full');
+        }, 10);
+      } else {
+        backdrop.classList.add('opacity-0');
+        drawer.classList.add('translate-x-full');
+        setTimeout(() => {
+          backdrop.classList.add('hidden');
+        }, 300);
+      }
+    }
+
+    function submitTableOrder() {
+      if (cart.length === 0) return;
+      const orderSummary = `${selectedTable} order sent to the SPOT CAFÉ barista bar!`;
+      cart = [];
+      updateCartUI();
+      toggleOrderDrawer();
+      showToast(orderSummary);
+    }
+
+    // 7. Non-blocking Custom Toast Notification
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast-notification');
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
